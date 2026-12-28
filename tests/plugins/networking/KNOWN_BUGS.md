@@ -1,5 +1,15 @@
 # Known defects and scope
 
+Rechecked 2026-12-28 on networking b597a7b85054e4df958a5a27258b3c3e5f9e6009,
+CORE bf39ad25b71159b59b8ad602e3c36f0767b57b48 and lwIP
+af676ca4fc19cdd4f2950a0ec3c8c2828ee7ef75: all 39 local cases pass sanitizer
+and strict classification. The host uses real driver-option defaults, the locked
+lwIP mDNS API without its removed TTL argument, and the daemon's current
+address-type allocation callback. New adapter service-start dependencies are
+fail-fast mock boundaries; these enumeration/reporting cases do not exercise
+TCP/mDNS listener startup. Existing daemon integration scope below is retained.
+Earlier source snapshots below are historical evidence.
+
 No runtime defect is currently classified for this interface/report configuration.
 Original networking source 0b665ee0c0be5161d5044bdf2dcdf59ad62509f8 and CORE
 b01f481072edecac33d5e40c25869359a5b3fa1f are unchanged. Actual lwIP headers

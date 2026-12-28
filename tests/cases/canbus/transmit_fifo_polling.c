@@ -9,11 +9,9 @@ int main(void)
     CHECK(canbus_queue_tx(first, false));
     CHECK(canbus_queue_tx(second, true));
     poll_can();
-    CHECK(tx_calls == 1 && tx_frame.id == first.id && tx_frame.data[0] == 42);
-    CHECK(!tx_extended);
-    poll_can();
-    CHECK(tx_calls == 2 && tx_frame.id == second.id && tx_frame.data[0] == 99);
-    CHECK(tx_extended);
+    CHECK(tx_calls == 2 && tx_sent == 2);
+    CHECK(tx_frames[0].id == first.id && tx_frames[0].data[0] == 42 && !tx_extended_frames[0]);
+    CHECK(tx_frames[1].id == second.id && tx_frames[1].data[0] == 99 && tx_extended_frames[1]);
     poll_can();
     CHECK(tx_calls == 2);
     return EXIT_SUCCESS;

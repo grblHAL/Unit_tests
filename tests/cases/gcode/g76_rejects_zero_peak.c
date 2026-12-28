@@ -5,7 +5,7 @@ int main(void)
 {
     prepare_sync_parser();
 
-    CHECK(css_block("G76Z1P1I0J0.1K1") == Status_GcodeValueOutOfRange);
+    CHECK(css_block("G76Z1P1I0J0.1K1") == Status_GcodeInvalidTarget);
     NEAR(gc_state.position[Z_AXIS], 0.0f);
     return EXIT_SUCCESS;
 }

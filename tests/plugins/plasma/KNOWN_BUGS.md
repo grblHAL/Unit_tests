@@ -1,5 +1,11 @@
 # Known defects and scope
 
+Rechecked 2026-12-28 with original plasma a6d6d682cdff9193c376c20ba7918fce7c7a259e
+and CORE bf39ad25b71159b59b8ad602e3c36f0767b57b48. Local sanitizer tests retain
+the same four exact label-buffer crash reproductions below. The host now supplies
+the connected-client callback required by deferred material-selection reporting.
+No matcher is broadened and assertions beyond a fatal listing remain unvalidated.
+
 ## Material listing overflows its label buffer
 
 Confirmed 2026-11-24 on Plugin_plasma `5608649a18f7821f7d2ecbc1dd0c45d189113d03`

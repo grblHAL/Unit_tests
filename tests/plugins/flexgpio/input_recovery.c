@@ -11,6 +11,8 @@ int main(void)
     flex_irq(0);
     CHECK(alarms == 1 && pin.get_value(&pin) == 1.0f && events == 1);
     receive_ok = true;
+    hal.driver_reset();
+    flex_run();
     flex_irq(0);
     CHECK(alarms == 1 && pin.get_value(&pin) == 0.0f && events == 2 && event_port == 9 &&
           !event_value);

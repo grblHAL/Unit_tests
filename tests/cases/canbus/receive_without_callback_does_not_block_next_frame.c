@@ -14,8 +14,6 @@ int main(void)
     CHECK(can_receive(frame, NULL));
     CHECK(can_receive(frame, received));
     poll_can();
-    CHECK(calls == 0);
-    poll_can();
     CHECK(calls == 1);
     poll_can();
     CHECK(calls == 1);

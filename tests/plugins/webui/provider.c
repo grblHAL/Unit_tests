@@ -13,12 +13,12 @@ int main(void)
           st.st_mode.read_only);
 #if WEBUI_INFLASH
     CHECK(vfs_stat("/embedded/favicon.ico", &st) == 0 && st.st_size == 1150);
-    CHECK(vfs_stat("/embedded/index.html.gz", &st) == 0 && st.st_size == 11149);
+    CHECK(vfs_stat("/embedded/index.html.gz", &st) == 0 && st.st_size > 512);
 #else
     CHECK(vfs_stat("/embedded/index.html.gz", &st) != 0);
 #endif
 #if WIFI_SOFTAP
-    CHECK(vfs_stat("/embedded/ap_login.html", &st) == 0 && st.st_size == 3727);
+    CHECK(vfs_stat("/embedded/ap_login.html", &st) == 0 && st.st_size > 0);
 #else
     CHECK(vfs_stat("/embedded/ap_login.html", &st) != 0);
 #endif

@@ -23,6 +23,7 @@ static home_signals_t square_switches(void)
 static void install_square_driver(void)
 {
     install_boot_homing_driver();
+    settings.homing.flags.single_axis_commands = true;
     settings.homing.pulloff = .5f;
     settings.axis[Y_AXIS].dual_axis_offset = square_trim;
     for(unsigned axis = 0; axis < N_AXIS; axis++) settings.axis[axis].steps_per_mm = 80;
@@ -38,13 +39,13 @@ static void install_square_driver(void)
     hal.home_cap.b.y = On;
     grbl.on_execute_delay = square_foreground;
 }
-static void check_square_homing(bool engaged)
+static void check_square_homing(bool engaged, const char *command)
 {
     start_on_switches = engaged;
     prepare_boot_homing_motion();
     boot_during_init = install_square_driver;
     boot_on_realtime = square_foreground;
-    boot_program = "$H\n";
+    boot_program = command;
     CHECK(grbl_enter() == 0);
     if(reset_during_trim) {
         CHECK(trim_reset_sent);

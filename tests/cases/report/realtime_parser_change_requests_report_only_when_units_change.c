@@ -2,7 +2,7 @@
 #include "protocol.h"
 #include "check.h"
 static unsigned mode_change_calls;
-static void mode_changed(void) { mode_change_calls++; }
+static void mode_changed(stream_write_ptr stream_write) { CHECK(stream_write == hal.stream.write_all); mode_change_calls++; }
 int main(void)
 {
     prepare_report();

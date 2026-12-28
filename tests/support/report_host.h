@@ -16,5 +16,6 @@ static inline void prepare_report(void)
 static inline void realtime_report(void)
 {
     status_report_tracking_t tracking = {0};
-    report_realtime_status(hal.stream.write, &tracking);
+    // Broadcast reports consume global pending parser notifications.
+    report_realtime_status(hal.stream.write_all, &tracking);
 }

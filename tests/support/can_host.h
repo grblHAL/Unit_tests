@@ -5,6 +5,9 @@
 static can_rx_enqueue_fn can_receive;
 static unsigned tx_calls;
 static canbus_message_t tx_frame;
+static canbus_message_t tx_frames[64];
+static bool tx_extended_frames[64];
+static unsigned tx_sent;
 static bool tx_extended, tx_ready = true;
 bool can_start(uint32_t baud, can_rx_enqueue_fn callback)
 {
@@ -18,6 +21,11 @@ bool can_put(canbus_message_t message, bool extended)
     tx_frame = message;
     tx_extended = extended;
     CHECK(tx_frame.len <= 8);
+    if(tx_ready) {
+        CHECK(tx_sent < sizeof(tx_frames) / sizeof(tx_frames[0]));
+        tx_frames[tx_sent] = message;
+        tx_extended_frames[tx_sent++] = extended;
+    }
     return tx_ready;
 }
 static inline void prepare_can(void)

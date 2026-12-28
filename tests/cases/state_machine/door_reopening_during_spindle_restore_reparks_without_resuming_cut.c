@@ -15,8 +15,14 @@ int main(void)
     CHECK(!parking_reopen_on_restore && parking_door_open);
     CHECK(state_get() == STATE_SAFETY_DOOR && sys.parking_state == Parking_DoorAjar);
     CHECK(!parking_spindle_state.on && !parking_coolant.flood);
+    CHECK(parking_coolant_on_with_open_door == 0);
     CHECK(physical_position[X_AXIS] == stopped_x && physical_position[Z_AXIS] == -160);
     CHECK(!sys.step_control.execute_sys_motion && plan_get_current_block() != NULL);
+    CHECK(protocol_enqueue_realtime_command(CMD_CYCLE_START));
+    CHECK(protocol_exec_rt_system());
+    CHECK(state_get() == STATE_SAFETY_DOOR && sys.parking_state == Parking_DoorAjar);
+    CHECK(!sys.step_control.execute_sys_motion && physical_position[Z_AXIS] == -160);
+    CHECK(physical_position[X_AXIS] == stopped_x && !parking_spindle_state.on && !parking_coolant.flood);
     close_and_resume_parking();
     finish_powered_parking();
     CHECK(!parking_door_open && !parking_reopen_on_restore);

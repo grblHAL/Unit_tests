@@ -19,6 +19,7 @@ void *listener_arg;
 static struct pbuf packets[2];
 static bool packet_live;
 struct tcp_pcb *tcp_new(void) { return &listener; }
+struct tcp_pcb *tcp_new_ip_type(u8_t type) { CHECK(type == IPADDR_TYPE_ANY); return &listener; }
 err_t tcp_bind(struct tcp_pcb *pcb, const ip_addr_t *address, u16_t port)
 {
     CHECK(pcb == &listener && address == IP_ADDR_ANY && port == 2323);

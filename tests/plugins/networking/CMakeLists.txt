@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(grblhal_networking_tests LANGUAGES C)
 include(../../components.cmake)
+add_compile_definitions(MDNS_TTL=)
 include(../sdcard_fatfs/fatfs_headers.cmake)
 set_source_files_properties("${HARNESS_ROOT}/plugins/networking/multipartparser.c" PROPERTIES COMPILE_OPTIONS -Wno-error=implicit-fallthrough)
 if(NOT EXISTS "${HARNESS_ROOT}/deps/lwip/src/include/lwip/opt.h")

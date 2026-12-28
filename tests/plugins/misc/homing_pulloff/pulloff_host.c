@@ -10,6 +10,7 @@ settings_changed_flags_t last_flags;
 coord_data_t requested;
 static uint8_t nvs[sizeof(coord_data_t)];
 static size_t stored;
+uint8_t system_n_axis(void) { return N_AXIS; }
 nvs_address_t nvs_alloc(size_t size)
 {
     CHECK(size == sizeof(nvs));

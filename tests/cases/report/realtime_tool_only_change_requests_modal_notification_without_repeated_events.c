@@ -2,7 +2,7 @@
 #include "state_machine.h"
 
 static unsigned notifications, tool_changes;
-static void tool_mode_changed(void) { notifications++; }
+static void tool_mode_changed(stream_write_ptr stream_write) { CHECK(stream_write == hal.stream.write_all); notifications++; }
 static void observe_tool_changed(tool_data_t *tool)
 {
     CHECK(tool == gc_state.tool && tool->tool_id == 7);

@@ -5,6 +5,7 @@ int main(void)
     CHECK(bank.ports->external && bank.ports->in.n_ports == 5 + N_ABC_MOTORS &&
           bank.ports->out.n_ports == 15 + N_ABC_MOTORS);
     CHECK(sends == 1 && receives == 1 && last_size == 8);
+    CHECK(boot_sends > 2 && boot_receives > 1);
     for (unsigned i = 0; i < bank.ports->out.n_ports; i++)
     {
         xbar_t pin = flex_pin(Port_Output, i);
