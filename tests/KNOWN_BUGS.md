@@ -26,6 +26,34 @@ in [storage write-failure policy](TODO.md#storage-write-failure-policy), includi
 its observations, existing test exceptions and cleanup links. It is not a
 settled requirement to retry physical writes a specific number of times.
 
+## RTCP configuration cannot compile after homing callback API change
+
+Confirmed 2026-12-28 on clean grblHAL/core
+`bf39ad25b71159b59b8ad602e3c36f0767b57b48`, Windows Clang 23.1.3.
+The public homing validator now returns an axis mask, but
+[RTCP's validator](https://github.com/grblHAL/core/blob/bf39ad25b71159b59b8ad602e3c36f0767b57b48/kinematics/rtcp_ac.c#L515)
+still declares a bool result while returning the cycle structure at line 517.
+Assignment to the changed callback type at line 549 is also incompatible.
+This is an original-source compile error, independently reproduced by building
+host_core_rtcp before any RTCP test assertions. No firmware source is patched.
+
+[CMakeLists.txt](../CMakeLists.txt) detects the mismatched public/source signatures
+and retains all 39 RTCP/boot-RTCP runtime case files without registering runnable
+executables that cannot build. Those assertions and their coverage are explicitly
+unvalidated. The separate feature_compile.rtcp_ac_configuration check compiles the
+actual original translation unit with its supported five-axis AC configuration.
+Only the exact returning-structure-as-bool diagnostic at rtcp_ac.c:517 and the
+optional incompatible assignment at line 549 are accepted by
+[check_rtcp_compile.py](../scripts/check_rtcp_compile.py), under
+WILL_FAIL/known_bug/known_compile_bug. Unrelated errors, changed locations,
+compiler failures and unexpected successful compilation fail the check.
+
+After an upstream signature repair, CMake automatically restores the runtime
+registrations and uses an ordinary successful feature compile. Run all retained
+RTCP tests, full GCC/Clang sanitizer suites and coverage, then remove the obsolete
+signature detection, matcher/helper test and this section. Keep the feature
+compile and all correct runtime assertions, including the updated mask checks.
+
 ## Additional PWM spindle is not initialized off before the primary job
 
 Confirmed 2026-11-24 on CORE `a53a16a4d756f12a27006152ba3a99b5ec46b2c7`
@@ -389,6 +417,11 @@ WILL_FAIL/known_bug block and this entry once upstream passes under sanitizers.
 No CORE edit or sanitizer allowance.
 
 ## RTCP rotation at the tool center loses the rotary endpoint
+
+Current CORE bf39ad25b71159b59b8ad602e3c36f0767b57b48 is
+[compile-blocked for RTCP](#rtcp-configuration-cannot-compile-after-homing-callback-api-change).
+This earlier runtime regression remains retained and awaits retesting after that
+separate compile defect is fixed; it is not a current passing runtime result.
 
 **Confirmed:** 2026-10-22, clean CORE `68eba7906ba60d66c8b55c4adc90cd5e85b5a828`.
 [Regression](cases/rtcp_ac/rotation_at_tool_center_preserves_requested_rotary_endpoint.c)

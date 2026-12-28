@@ -288,6 +288,12 @@ in the README. GNU-compatible Clang/GCC is required for the full suite; MSVC
 skips many modules. Compile checks should preserve GNU language extensions;
 strict C11 previously produced an unrelated Linux `ffs` declaration error.
 
+Host builds force-include tests/include/host_math.h before CORE headers. For
+CORE revisions with the inline float powr helper, CMake sets
+HOST_CORE_POWR_FUNCTION so the helper does not collide with libc's double powr.
+Standalone compiler checks must use the same header/definition. Preserve the
+original firmware function body and types; do not patch CORE for host libc names.
+
 ## CI source selection
 
 `tests.yml` calls `reusable-tests.yml`. No tracked submodules remain on this

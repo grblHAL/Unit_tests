@@ -1,4 +1,22 @@
 #include "net_host.h"
+#include "lwip/apps/mdns.h"
+// Adapter service providers are outside these enumeration/reporting cases.
+bool telnetd_init(uint16_t port) { (void)port; CHECK(false); return false; }
+void telnetd_stop(void) { CHECK(false); }
+bool websocketd_init(uint16_t port) { (void)port; CHECK(false); return false; }
+void websocketd_stop(void) { CHECK(false); }
+void mdns_resp_init(void) { CHECK(false); }
+err_t mdns_resp_add_netif(struct netif *netif, const char *hostname)
+{ (void)netif; (void)hostname; CHECK(false); return ERR_IF; }
+s8_t mdns_resp_add_service(struct netif *netif, const char *name, const char *service,
+                         enum mdns_sd_proto proto, u16_t port, service_get_txt_fn_t fn, void *data)
+{ (void)netif; (void)name; (void)service; (void)proto; (void)port; (void)fn; (void)data; CHECK(false); return -1; }
+err_t mdns_resp_add_service_txtitem(struct mdns_service *service, const char *txt, u8_t len)
+{ (void)service; (void)txt; (void)len; CHECK(false); return ERR_IF; }
+#if MQTT_ENABLE
+bool mqtt_connect(network_info_t *network, mqtt_settings_t *settings)
+{ (void)network; (void)settings; CHECK(false); return false; }
+#endif
 system_t sys;
 grbl_hal_t hal;
 grbl_t grbl;

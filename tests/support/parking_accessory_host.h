@@ -4,6 +4,7 @@ static spindle_state_t parking_spindle_state;
 static float parking_spindle_rpm;
 static int32_t parking_spindle_on_z, parking_spindle_off_z, parking_coolant_on_z, parking_coolant_off_z;
 static unsigned parking_coolant_off_calls;
+static unsigned parking_coolant_on_with_open_door;
 static bool parking_reopen_on_restore;
 static void parking_spindle_set(spindle_ptrs_t *spindle, spindle_state_t state, float rpm)
 {
@@ -27,7 +28,10 @@ static spindle_state_t parking_spindle_get(spindle_ptrs_t *spindle)
 static void parking_coolant_record(coolant_state_t state)
 {
     parking_coolant = state;
-    if(state.flood) parking_coolant_on_z = physical_position[Z_AXIS];
+    if(state.flood) {
+        parking_coolant_on_z = physical_position[Z_AXIS];
+        if(parking_door_open) parking_coolant_on_with_open_door++;
+    }
     else {
         parking_coolant_off_calls++;
         parking_coolant_off_z = physical_position[Z_AXIS];

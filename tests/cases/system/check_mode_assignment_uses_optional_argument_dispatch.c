@@ -4,7 +4,7 @@
 int main(void)
 {
     prepare_system_command();
-    CHECK(system_command("$C=1") == Status_InvalidStatement);
-    CHECK(state_get() == STATE_IDLE);
+    CHECK(system_command("$C=1") == Status_OK);
+    CHECK(state_get() == STATE_CHECK_MODE);
     return EXIT_SUCCESS;
 }

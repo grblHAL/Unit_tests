@@ -11,6 +11,7 @@ static files_request_t *parameters(http_request_t *request)
     return active_parameters;
 }
 bool webui_maintenance_mode(void) { return files_maintenance; }
+char *webui_get_sys_path(void) { static char path[] = ""; return path; }
 char *http_get_param_value(http_request_t *request, const char *key, char *value, uint32_t size)
 {
     files_request_t *p = parameters(request);

@@ -1,5 +1,13 @@
 # Scope and remaining work
 
+Rechecked 2026-12-28 with WebUI 5cb5128e530088bb067fe218258d2018bc79cfac and
+CORE bf39ad25b71159b59b8ad602e3c36f0767b57b48: all 35 local sanitizer cases pass
+strict classification. Embedded-page size changes are incidental asset updates;
+compressed-asset checks now compare a complete read to public VFS metadata while
+retaining the gzip signature and EOF checks. The newly required server system-path
+getter is an explicit empty-path host boundary in common file-handler tests.
+Server discovery of an actual system directory is not covered by those cases.
+
 Thirteen cases execute original WebUI args.c/webui_files.c with real CORE VFS,
 embedded filesystem, string helpers and formatting. They cover normal IP/server/
 time-command arguments, boolean values, null-terminated argument trimming, and

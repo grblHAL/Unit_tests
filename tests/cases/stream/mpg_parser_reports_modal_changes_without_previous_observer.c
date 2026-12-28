@@ -20,7 +20,8 @@ int main(void)
     system_clear_exec_state_flag(EXEC_GCODE_REPORT);
     pendant_output[0] = 0;
     realtime_report();
-    CHECK(pendant_output[0] == 0 && !(sys.rt_exec_state & EXEC_GCODE_REPORT));
+    CHECK(strchr(pendant_output, '<') && !strstr(pendant_output, "[GC:") &&
+          !(sys.rt_exec_state & EXEC_GCODE_REPORT));
     char metric[] = "G21";
     CHECK(gc_execute_block(metric) == Status_OK);
     realtime_report();

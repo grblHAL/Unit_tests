@@ -4,10 +4,11 @@ int main(void)
     prepare_encoder_thread_motion();
     const struct { const char *text; status_code_t error; } cases[] = {
         {"G76Z-1", Status_GcodeValueWordMissing},
-        {"G76Z-1I-1", Status_GcodeValueOutOfRange},
-        {"G76Z-1J0.5", Status_GcodeValueOutOfRange},
-        {"G76Z-1K1", Status_GcodeValueOutOfRange},
-        {"G76Z-1P1", Status_GcodeValueOutOfRange},
+        {"G76Z-1I-1", Status_GcodeValueWordMissing},
+        {"G76Z-1J0.5", Status_GcodeValueWordMissing},
+        {"G76Z-1K1", Status_GcodeValueWordMissing},
+        {"G76Z-1P1", Status_GcodeValueWordMissing},
+        {"G76Z0P1I-1J0.5K1", Status_GcodeInvalidTarget},
         {"G76Z-1P-1I-1J0.5K1", Status_NegativeValue},
         {"G76Z-1P1I-1J-0.5K1", Status_NegativeValue},
         {"G76Z-1P1I-1J0.5K-1", Status_NegativeValue}

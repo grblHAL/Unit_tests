@@ -1,3 +1,22 @@
+# Current-source validation - 2026-12-28
+
+Rechecked original plugin 26b74862468654b29b231e1c23bf0987768d11ba against CORE
+bf39ad25b71159b59b8ad602e3c36f0767b57b48. All 32 local sanitizer cases classify:
+27 clean, three known recovering diagnostics and two known assertion failures.
+The assertions and four exact diagnostic entries below remain applicable.
+
+The updated host supplies MCU exception state, startup/reset/delayed tasks and
+the current I2C bootloader/application protocol. Actual locked firmware bytes
+are embedded as generated host C data because the original assembler is ELF-only.
+Every transmitted load address, length and payload is checked against that image;
+execution of the expander MCU firmware is not claimed. Application packets echo
+the IRQ configuration masks. Communication loss now remains latched until a soft
+reset reloads and configures the expander; existing recovery assertions follow
+that public reset path. A new interrupt-output case verifies no I2C writes occur
+in IRQ context and that one foreground transfer sends the latest output state.
+Periodic delivery is simulated; hardware timing and the real core reset loop
+remain outside this component fixture.
+
 # Known assertions - 2026-10-24
 
 FlexGPIO source bc8dab40162b49718179bffe973c4533fc73436f, original flexgpio.c.

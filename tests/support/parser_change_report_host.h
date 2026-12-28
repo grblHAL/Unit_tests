@@ -2,7 +2,7 @@
 #include "support/report_host.h"
 #include "support/named_parameter_host.h"
 static unsigned parser_change_calls;
-static void parser_changed(void) { parser_change_calls++; }
+static void parser_changed(stream_write_ptr stream_write) { CHECK(stream_write == hal.stream.write_all); parser_change_calls++; }
 static void prepare_parser_change_report(void)
 {
     prepare_report();

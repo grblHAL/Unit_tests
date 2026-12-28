@@ -174,6 +174,7 @@ void report_message(const char *text, message_type_t type)
     output(text);
     output("\n");
 }
+static bool connected(void) { return true; }
 void plasma_prepare(unsigned inputs, bool output_step)
 {
     CHECK(inputs <= 3);
@@ -183,6 +184,7 @@ void plasma_prepare(unsigned inputs, bool output_step)
     plasma_runtime_prepare();
     hal.stepper.output_step = output_step ? step : NULL;
     hal.stream.write = output;
+    hal.stream.is_connected = connected;
     grbl.on_settings_changed = previous_settings;
     grbl.on_report_options = previous_report;
     grbl.on_gcode_comment = previous_comment;

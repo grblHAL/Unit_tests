@@ -23,3 +23,5 @@ extern uint32_t delay_bits;
 
 extern bool abort_on_realtime;
 extern unsigned realtime_calls, delay_calls;
+extern uint32_t flex_exception;
+extern unsigned boot_sends, boot_receives;

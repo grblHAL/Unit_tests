@@ -4,8 +4,10 @@
 int main(void)
 {
     prepare_square();
-    CHECK(!kinematics.homing_cycle_validate((axes_signals_t){.bits = 1u << Y_AXIS}));
-    CHECK(kinematics.homing_cycle_validate((axes_signals_t){.bits = (1u << Y_AXIS) | (1u << 3)}));
-    CHECK(kinematics.homing_cycle_validate((axes_signals_t){.bits = 1u << X_AXIS}));
+    uint8_t paired = Y_AXIS_BIT | (1u << 3);
+    CHECK(kinematics.homing_cycle_validate((axes_signals_t){.bits = Y_AXIS_BIT}).mask == paired);
+    CHECK(kinematics.homing_cycle_validate((axes_signals_t){.bits = 1u << 3}).mask == paired);
+    CHECK(kinematics.homing_cycle_validate((axes_signals_t){.bits = paired}).mask == paired);
+    CHECK(kinematics.homing_cycle_validate((axes_signals_t){.bits = X_AXIS_BIT}).mask == X_AXIS_BIT);
     return EXIT_SUCCESS;
 }

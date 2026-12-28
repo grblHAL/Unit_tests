@@ -24,9 +24,9 @@ int main(void)
     }
     tx_ready = true;
     poll_can();
-    CHECK(tx_calls == 3 && tx_frame.id == original.id && tx_extended);
-    poll_can();
-    CHECK(tx_calls == 4 && tx_frame.id == 0x223 && !tx_extended);
+    CHECK(tx_calls == 4 && tx_sent == 2);
+    CHECK(tx_frames[0].id == original.id && tx_extended_frames[0] && tx_frames[0].data[0] == 0x55);
+    CHECK(tx_frame.id == 0x223 && !tx_extended);
     CHECK(tx_frame.len == 2 && tx_frame.data[0] == 0x37 && tx_frame.data[1] == 0x48);
     poll_can();
     CHECK(tx_calls == 4 && received == 1);

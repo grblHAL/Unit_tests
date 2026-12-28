@@ -5,8 +5,11 @@ if(MINGW)
   add_compile_options(-include "${CMAKE_CURRENT_SOURCE_DIR}/tests/include/windows_string_compat.h")
 endif()
 if(NOT MSVC)
-  # Read libc prototypes before CORE's powr macro on newer glibc.
-  add_compile_options("SHELL:-include math.h")
+  file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/real.h" HOST_POWR_FUNCTION REGEX "^static inline real_t powr")
+  if(HOST_POWR_FUNCTION)
+    add_compile_definitions(HOST_CORE_POWR_FUNCTION=1)
+  endif()
+  add_compile_options("SHELL:-include \"${CMAKE_CURRENT_SOURCE_DIR}/tests/include/host_math.h\"")
   file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS core/*.c)
   set_source_files_properties(${CORE_SOURCES} PROPERTIES COMPILE_OPTIONS -Wno-error)
 endif()
@@ -32,6 +35,11 @@ file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/fs_ram.h" HOST_FS_MOUNT_RESULT_DE
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/config.h" HOST_PARAMETERS_FORCED_ON REGEX "^#ifdef NGC_PARAMETERS_ENABLE")
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/strutils.h" HOST_STRSET_DECLARATION REGEX "^char [*]strset")
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/stream_json.h" HOST_JSON_CLOSE_DECLARATION REGEX "^bool json_close")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/kinematics/interface.h" HOST_HOMING_MASK_API REGEX "typedef axes_signals_t .+homing_cycle_validate_ptr")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/kinematics/rtcp_ac.c" HOST_RTCP_BOOL_HOMING REGEX "static bool homing_cycle_validate")
+if(HOST_HOMING_MASK_API AND HOST_RTCP_BOOL_HOMING)
+  set(HOST_RTCP_COMPILE_DEFECT ON)
+endif()
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/core/motion_control.c" HOST_MOTION_SOURCE)
 string(REGEX MATCH "mc_rigid_tapping[^{]*[{][^}]*return Status_Unhandled" HOST_TAPPING_MACRO_FALLBACK "${HOST_MOTION_SOURCE}")
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/core/crossbar.h" HOST_CONFIG_SCOPED_MOTOR_ENUMS REGEX "^#define MOTOR_UNDEFINED ")
@@ -456,6 +464,10 @@ foreach(source IN LISTS CASE_FILES)
   get_filename_component(name "${source}" NAME_WE)
   get_filename_component(directory "${source}" DIRECTORY)
   get_filename_component(module "${directory}" NAME)
+  if(HOST_RTCP_COMPILE_DEFECT AND (module STREQUAL "rtcp_ac" OR module STREQUAL "boot_rtcp"))
+    list(APPEND HOST_RTCP_UNVALIDATED_CASES "${module}.${name}")
+    continue()
+  endif()
   if(module STREQUAL "tool_table" AND name STREQUAL "nonpersistent_update_keeps_saved_tool_unchanged"
     AND NOT HOST_TOOL_PERSIST_DECLARATION)
     message(STATUS "Skipping nonpersistent tool update: selected core has no persist argument")
@@ -472,18 +484,36 @@ endforeach()
 # Keep removable upstream-defect exceptions separate from test construction.
 if(NOT MSVC)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  set(host_syntax_options -include ${CMAKE_CURRENT_SOURCE_DIR}/tests/include/host_math.h)
+  if(HOST_POWR_FUNCTION)
+    list(APPEND host_syntax_options -DHOST_CORE_POWR_FUNCTION=1)
+  endif()
+  set(rtcp_compile_command ${CMAKE_C_COMPILER} -std=gnu11 -fsyntax-only -fdiagnostics-color=never
+    -DN_AXIS=5 -DRTCP_AC=1 "-DAXIS4_LETTER='C'"
+    -I${CMAKE_CURRENT_SOURCE_DIR}/core ${host_syntax_options})
+  list(APPEND rtcp_compile_command ${CMAKE_CURRENT_SOURCE_DIR}/core/kinematics/rtcp_ac.c)
+  if(HOST_RTCP_COMPILE_DEFECT)
+    list(LENGTH HOST_RTCP_UNVALIDATED_CASES rtcp_unvalidated_count)
+    message(STATUS "RTCP compile defect: ${rtcp_unvalidated_count} retained runtime cases cannot execute; see tests/KNOWN_BUGS.md")
+    add_test(NAME feature_compile.rtcp_ac_configuration COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_rtcp_compile.py ${rtcp_compile_command})
+    set_tests_properties(feature_compile.rtcp_ac_configuration PROPERTIES WILL_FAIL TRUE LABELS "known_bug;known_compile_bug")
+  else()
+    add_test(NAME feature_compile.rtcp_ac_configuration COMMAND ${rtcp_compile_command})
+  endif()
+  set_tests_properties(feature_compile.rtcp_ac_configuration PROPERTIES TIMEOUT 20)
   add_test(NAME feature_compile.auxiliary_pullup_configuration
-    COMMAND ${CMAKE_C_COMPILER} -std=gnu11 -fsyntax-only -DAUX_SETTINGS_PULLUP=1
+    COMMAND ${CMAKE_C_COMPILER} -std=gnu11 -fsyntax-only ${host_syntax_options} -DAUX_SETTINGS_PULLUP=1
     -I${CMAKE_CURRENT_SOURCE_DIR}/core ${CMAKE_CURRENT_SOURCE_DIR}/tests/compile/ioports_aux_pullup.c)
   foreach(level 2 10)
     add_test(NAME feature_compile.legacy_compatibility_level_${level}_reporting
-      COMMAND ${CMAKE_C_COMPILER} -std=gnu11 -fsyntax-only -DCOMPATIBILITY_LEVEL=${level}
+      COMMAND ${CMAKE_C_COMPILER} -std=gnu11 -fsyntax-only ${host_syntax_options} -DCOMPATIBILITY_LEVEL=${level}
       -I${CMAKE_CURRENT_SOURCE_DIR}/core ${CMAKE_CURRENT_SOURCE_DIR}/tests/compile/report_compatibility.c)
     set_tests_properties(feature_compile.legacy_compatibility_level_${level}_reporting PROPERTIES TIMEOUT 15)
   endforeach()
   foreach(enabled 0 1)
     add_test(NAME feature_compile.safety_door_option_${enabled}
-      COMMAND ${CMAKE_C_COMPILER} -std=gnu11 -fsyntax-only -DSAFETY_DOOR_ENABLE=${enabled}
+      COMMAND ${CMAKE_C_COMPILER} -std=gnu11 -fsyntax-only ${host_syntax_options} -DSAFETY_DOOR_ENABLE=${enabled}
       -I${CMAKE_CURRENT_SOURCE_DIR}/core ${CMAKE_CURRENT_SOURCE_DIR}/tests/compile/safety_door_configuration.c)
     set_tests_properties(feature_compile.safety_door_option_${enabled} PROPERTIES TIMEOUT 15)
   endforeach()

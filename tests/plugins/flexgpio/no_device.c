@@ -5,6 +5,6 @@ int main(void)
     probe_ok = false;
     flexgpio_init();
     flex_run();
-    CHECK(!bank.ports && sends == 0);
+    CHECK(bank.ports && sends == 0 && alarms == 1 && warnings == 1);
     return 0;
 }

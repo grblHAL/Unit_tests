@@ -1,3 +1,44 @@
+# Current source refresh - 2026-12-28 (in progress)
+
+PR38 is merged as 256159b1f0af890026bfab9a993067bdbe882a23. Work continues on
+refresh-current-sources-20261228 from that merged master. Selected CORE is clean
+grblHAL/core bf39ad25b71159b59b8ad602e3c36f0767b57b48. All 50 source/dependency
+checkouts are clean and locked; 35 selectable source suites changed since the
+November checkpoint. The two explicitly pinned legacy CORE references remain.
+
+The initial 60-suite upstream matrix uses unchanged master and December source
+snapshots: 58 failed runs, two successful legacy references. Most GCC/coverage
+failures are the new float powr helper colliding with libc's double declaration.
+These are failing investigation runs, not a new passing baseline.
+
+Repairs cover homing masks, stream-aware parser callbacks, CAN burst polling and
+remote frames, the safety-door reopen regression, updated networking/lwIP
+boundaries, WebUI asset metadata and FlexGPIO bootloader/recovery semantics.
+Original functions and the original FlexGPIO firmware bytes are tested. The
+host embeds those bytes as C because the source embedding assembler is ELF-only.
+The mock bus verifies transmitted image bytes and models the bootloader response,
+application IRQ-mask echoes, delayed tasks and reset recovery. No firmware edits.
+
+Current RTCP source has an independent homing callback signature compile defect.
+All 39 RTCP runtime files are retained but cannot execute; see KNOWN_BUGS.md.
+An exact compiler diagnostic check records this limit. Do not claim RTCP runtime
+or full supported-configuration coverage from the compiling configurations.
+
+All 105 Python helper tests pass; the tightened compile matcher helper also
+passes its focused recheck. The cumulative 4,474-case local sanitizer gate found
+ten obsolete assertion/report-setup expectations and six timeouts under eight-way
+execution. Repairs follow the updated command dispatcher, G76 error categories,
+paired-axis homing and per-stream reporting contracts. Rebuilt all affected
+fixtures and ran one 597-case low-parallelism repair check: all timeouts cleared;
+596 cases classified successfully. The last MPG check was corrected to allow a
+normal status frame while still forbidding duplicate modal output, then passed
+its final focused build/test/strict check. These are cumulative local checks,
+not a claim that one clean full local run validates the final harness commit.
+All six affected component build/test/strict gates pass: misc, FlexGPIO,
+networking, plasma, WebUI and F3 flash. Hosted GCC/Clang/coverage validation of
+the consolidated repaired code is the next required gate; keep its PR draft.
+RTK is unavailable in this installation; direct commands are used.
+
 # Linux hosted compatibility follow-up - 2026-11-24
 
 PR37 merged as aa6958d8f325e4d282ab0530c40899cb445c397e. Follow-up PR38

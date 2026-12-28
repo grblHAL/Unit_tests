@@ -18,9 +18,9 @@ int main(void)
     CHECK(!can_receive(retry, accept_frame));
     CHECK(received == 0);
     poll_can();
-    CHECK(received == 1);
+    CHECK(received == 7);
     CHECK(can_receive(retry, accept_frame));
-    for(unsigned i = 0; i < 7; i++) poll_can();
+    poll_can();
     CHECK(received == 8);
     poll_can();
     CHECK(received == 8 && tx_calls == 0);

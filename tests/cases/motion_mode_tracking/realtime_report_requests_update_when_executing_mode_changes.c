@@ -1,6 +1,6 @@
 #include "support/motion_mode_host.h"
 static unsigned status_mode_changes, last_observed_change;
-static void status_changed(void) { status_mode_changes++; }
+static void status_changed(stream_write_ptr stream_write) { CHECK(stream_write == hal.stream.write_all); status_mode_changes++; }
 static void poll_status(void)
 {
     status_report_tracking_t tracking = {0};
