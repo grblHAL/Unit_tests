@@ -1,43 +1,47 @@
-# Current source refresh - 2026-12-28 (in progress)
+# Current source refresh - 2026-12-28
 
-PR38 is merged as 256159b1f0af890026bfab9a993067bdbe882a23. Work continues on
-refresh-current-sources-20261228 from that merged master. Selected CORE is clean
-grblHAL/core bf39ad25b71159b59b8ad602e3c36f0767b57b48. All 50 source/dependency
-checkouts are clean and locked; 35 selectable source suites changed since the
-November checkpoint. The two explicitly pinned legacy CORE references remain.
+[PR39](https://github.com/grblHAL/Unit_tests/pull/39) updates the merged PR38
+baseline 256159b1. Validated code: ad27870e15414cecfd983a4b2e4e98acca4c2b8a.
+CORE: clean grblHAL/core bf39ad25b71159b59b8ad602e3c36f0767b57b48. All 50 local
+source/dependency checkouts were clean and SHA-locked; 35 selectable source suites
+changed. The two explicit legacy CORE references retain their existing pins.
 
-The initial 60-suite upstream matrix uses unchanged master and December source
-snapshots: 58 failed runs, two successful legacy references. Most GCC/coverage
-failures are the new float powr helper colliding with libc's double declaration.
-These are failing investigation runs, not a new passing baseline.
+All 60 upstream workflow runs pass: GCC/Clang ASan/UBSan, coverage and registered
+ARM checks where applicable. [HOSTED_REFRESH.csv](HOSTED_REFRESH.csv) records
+exact harness/source/CORE SHAs and links. Every downloaded Clang source lock was
+verified against the local source/dependency plan. The earlier58-failure baseline
+and the canceled old-head dispatch are excluded from passing evidence.
 
-Repairs cover homing masks, stream-aware parser callbacks, CAN burst polling and
-remote frames, the safety-door reopen regression, updated networking/lwIP
-boundaries, WebUI asset metadata and FlexGPIO bootloader/recovery semantics.
-Original functions and the original FlexGPIO firmware bytes are tested. The
-host embeds those bytes as C because the source embedding assembler is ELF-only.
-The mock bus verifies transmitted image bytes and models the bootloader response,
-application IRQ-mask echoes, delayed tasks and reset recovery. No firmware edits.
+[Core run 52371163127](https://github.com/grblHAL/Unit_tests/actions/runs/52371163127)
+passes 4,474 cases with zero unexpected failures/skips. Clang 21.1.8 reports 4,452
+clean, one known recovering diagnostic and 21 known regressions (20 runtime
+assertions plus one exact compile defect). GCC 15.2.0 and coverage also pass.
+Coverage is 17,395/17,690 lines and 16,441/29,449 branches in the compiling host
+configurations; [CORE_REFRESH_COVERAGE.json](CORE_REFRESH_COVERAGE.json) and the
+line/branch inventories reconcile exactly. Compiler/source/configuration changes
+prevent attributing percentage changes to new tests.
 
-Current RTCP source has an independent homing callback signature compile defect.
-All 39 RTCP runtime files are retained but cannot execute; see KNOWN_BUGS.md.
-An exact compiler diagnostic check records this limit. Do not claim RTCP runtime
-or full supported-configuration coverage from the compiling configurations.
+RTCP_AC remains compile-blocked by the original bool/axis-mask callback mismatch.
+All 39 RTCP runtime files are retained but unvalidated; their coverage is not
+claimed. The exact feature compiler check rejects unrelated/missing diagnostics.
+This accounts for the case-count change: 4510 - 39 + one compile check + two new
+runtime cases = 4474. See [KNOWN_BUGS.md](KNOWN_BUGS.md) for reproduction/cleanup.
 
-All 105 Python helper tests pass; the tightened compile matcher helper also
-passes its focused recheck. The cumulative 4,474-case local sanitizer gate found
-ten obsolete assertion/report-setup expectations and six timeouts under eight-way
-execution. Repairs follow the updated command dispatcher, G76 error categories,
-paired-axis homing and per-stream reporting contracts. Rebuilt all affected
-fixtures and ran one 597-case low-parallelism repair check: all timeouts cleared;
-596 cases classified successfully. The last MPG check was corrected to allow a
-normal status frame while still forbidding duplicate modal output, then passed
-its final focused build/test/strict check. These are cumulative local checks,
-not a claim that one clean full local run validates the final harness commit.
-All six affected component build/test/strict gates pass: misc, FlexGPIO,
-networking, plasma, WebUI and F3 flash. Hosted GCC/Clang/coverage validation of
-the consolidated repaired code is the next required gate; keep its PR draft.
-RTK is unavailable in this installation; direct commands are used.
+All 59 components pass: 1,319 cases, 1,240 clean, 75 known assertions/crashes and
+four known recovering diagnostics, with zero unexpected failures/skips. Actual
+Linux Clang counts and full source/dependency provenance are recorded in
+[COMPONENT_REFRESH.csv](COMPONENT_REFRESH.csv). All 105 Python helper tests pass.
+Local verification included the full 4474-case gate, a 597-case rebuilt-dependent
+repair check and final focused MPG verification; unchanged local timeouts cleared
+at lower parallelism. Fresh hosted results validate the final consolidated code.
+
+Repairs cover homing masks, stream-aware callbacks/broadcasts, optional command
+arguments, G76 error categories, CAN burst/remote frames, spline continuation,
+safety-door reopening, networking/lwIP, WebUI assets and FlexGPIO firmware-loading/
+reset recovery. The original FlexGPIO image is only host-embedded/transported;
+its MCU instructions are not executed. Original production sources are unchanged.
+No hardware validation. Next action: review PR39; do not merge it automatically.
+RTK is unavailable locally, so direct commands were used.
 
 # Linux hosted compatibility follow-up - 2026-11-24
 

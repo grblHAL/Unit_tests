@@ -1,33 +1,25 @@
-# Source refresh - 2026-11-24
+# Current source refresh - 2026-12-28
 
-All 59 registered component suites pass Windows Clang ASan/UBSan builds, CTest
-and strict summary against the current registry sources: 1,318 cases, 1,239
-clean, 75 known assertions/crashes, four known recovering diagnostics, zero
-unexpected failures/skips. Exact source, CORE/dependency revisions and counts
-are in [COMPONENT_REFRESH.csv](COMPONENT_REFRESH.csv). The two legacy-reference
-suites retain their explicit 2025 CORE dependency; other suites use clean
-grblHAL/core a53a16a4d756f12a27006152ba3a99b5ec46b2c7.
+All 59 registered component suites pass upstream GCC/Clang sanitizer, coverage
+and strict-reporting jobs at harness ad27870e, with registered ARM checks passing
+where applicable. There are 1,319 cases: 1,240 clean, 75 known assertions/crashes
+and four known recovering diagnostics; zero unexpected failures/skips.
+[COMPONENT_REFRESH.csv](COMPONENT_REFRESH.csv) records each source, CORE,
+dependency and harness SHA, per-suite Linux Clang counts and run URL.
+[HOSTED_REFRESH.csv](HOSTED_REFRESH.csv) records the complete 60-suite matrix.
+Two legacy reference suites retain their explicit 2025 CORE dependency; other
+suites use grblHAL/core bf39ad25b71159b59b8ad602e3c36f0767b57b48.
 
-Updated fan spindle hook, optional-stop event flags, plasma material/command/
-virtual-parameter interfaces, clone selection/capability/startup fixtures and
-stale release-string assertions. New plasma parameter and unavailable-clone
-tests exercise public boundaries; selection availability is a mocked dependency
-in clone tests, with the original selection plugin tested by its own suite.
-Plasma's four material-listing crashes have exact diagnostic wrappers; later
-assertions remain unvalidated. No firmware edits or hardware coverage claim.
+Updated current FlexGPIO firmware loading, delayed IRQ writes, reset recovery,
+network/lwIP provider boundaries, WebUI metadata and connected plasma reporting.
+The new FlexGPIO interrupt-output case verifies deferred/coalesced transport.
+Its locked MCU image is verified as transmitted data, not executed on the host.
+Plasma's exact listing-crash exceptions remain; post-fault assertions are
+unvalidated. New adapter listener paths are fail-fast mock boundaries where not
+explicitly exercised. No firmware edits or physical timing validation are claimed.
 
-ARM GCC module checks pass for six registered families (STM32F1/F3/F4/F7/H7,
-LPC176x), including both H7 configurations. Local results above supersede old
-runtime snapshots; old coverage badge measurements retain their own provenance.
-PR37 is merged. Follow-up PR38 repairs Linux compiler/fixture compatibility.
-All 59 component suites now have successful upstream GCC/Clang sanitizer and
-coverage runs, with registered ARM module checks passing where applicable.
-[HOSTED_REFRESH.csv](HOSTED_REFRESH.csv) records each tested harness/source/CORE
-SHA and run URL; unaffected suites retain their earlier passing harness SHA.
-The two legacy references remain explicitly pinned. Plasma's exact sanitizer
-wrappers and one Linux GCC coverage assertion reproduce its documented listing
-buffer defect; post-fault assertions remain unvalidated. Coverage badges below
-retain their historical provenance; no hardware claim is made.
+PR39 is the current refresh. Earlier coverage badges and historical notes below
+retain their original provenance; aggregate run success is not per-file coverage.
 
 # End-of-day handoff - 2026-10-25
 

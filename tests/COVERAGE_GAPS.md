@@ -1,24 +1,28 @@
 # Remaining raw CORE coverage
 
-## Current local source refresh - 2026-11-24
+## Current source-matched report - 2026-12-28
 
-Windows LLVM-MinGW Clang 23.1.3, code commit c83d3f0, clean grblHAL/core
-a53a16a4d756f12a27006152ba3a99b5ec46b2c7: 18,630/18,898 lines (98.58%),
-12,020/12,924 branch outcomes (93.01%). All 4,510 coverage tests pass classification:
-4,487 clean, 23 documented known assertions, zero unexpected failures/skips.
-The extra coverage-only exception is the documented Windows delta jog difference.
+GCC 15.2.0, CORE bf39ad25b71159b59b8ad602e3c36f0767b57b48, harness ad27870e:
+[run 52371163127](https://github.com/grblHAL/Unit_tests/actions/runs/52371163127)
+passes both sanitizer compilers and coverage. The compiling configurations cover
+17,395/17,690 lines (98.33%) and 16,441/29,449 branches (55.83%).
+All 4,474 registered cases classify without unexpected failures/skips.
 
-Current gap inventories contain 268 uncovered physical lines and 904 missing
-branch outcomes. They are regenerated from this source-matched report; unchanged
-statement notes are mapped forward, without assuming a previously unresolved
-contract is now proven. Counts reconcile exactly with
-[CORE_REFRESH_COVERAGE.json](CORE_REFRESH_COVERAGE.json). Source and compiler
-differ from the old hosted baseline, so the numerical difference is not a gain
-attributable to new tests. Full supported coverage has not been established.
+The gap inventories contain 295 uncovered physical lines and 13,008 missing
+branch outcomes, reconciled exactly to that coverage.xml. Unchanged-statement
+notes map forward from CORE a53a16a; new/changed gaps require source/workflow review.
+[CORE_REFRESH_COVERAGE.json](CORE_REFRESH_COVERAGE.json) records the scope.
 
-Hosted GCC/Clang/coverage is approved and starting for PR37. Historical
-measurements and source-line discussions below retain their original scope;
-use the current CSV inventories for current source locations.
+RTCP_AC cannot compile in this source revision. All 39 retained RTCP runtime cases
+are unvalidated; the expected compiler-diagnostic check does not establish runtime
+coverage. Its omitted profile must not be interpreted as covered or unreachable.
+Full supported-configuration coverage is not established. These GCC measurements
+are not comparable coverage gains over the earlier Windows Clang snapshot.
+
+## Historical review evidence
+
+The following review notes refer to their explicitly named older sources/runs;
+they are guidance to revisit, not current-source proof or current gap counts.
 
 ## Latest verified coverage job; compiler matrix failed
 
